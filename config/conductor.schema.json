@@ -173,6 +173,15 @@
         "signature_check": { "type": "boolean", "description": "Tell once per commit about pushed commits with no signature where signing is set up. Default false." }
       }
     },
+    "ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": ["string", "null"], "description": "Shell command, run from the repository root, that prints the project's ranking: one line per issue, best first, as `#<number> <reason>`. Wins over file." },
+        "file": { "type": ["string", "null"], "description": "Path, relative to the repository root, of a file in the same format." }
+      },
+      "description": "Where whats-next reads the project's own ranking of issues (severity, journey tier, roadmap). Both null: it orders by label priority, then the coordination issue, then oldest first."
+    },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",
