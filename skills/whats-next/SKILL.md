@@ -11,13 +11,16 @@ everything.** The list informs the pick; it does not make it.
 
 Settings this skill reads (the project's `.claude/conductor.json`): settings key `repo` (where issues and pull
 requests are read), settings key `coordination_issue` (the epic and who-runs-what comments), settings key
-`claim_live_hours` (how long a claim counts as live), settings key `time_zone` (every time written).
+`claim_live_hours` (how long a claim counts as live), settings key `ranking` (the project's own ranking input),
+settings key `time_zone` and settings key `time_label` (every time written).
 
 ## Run it
 
 Read the open issues and pull requests of settings key `repo` with the GitHub tools (fields only, not whole JSON).
-If the project keeps a roadmap with a ranking (a page or a script that orders the issues), use its rows as the
-ranking; otherwise order by label priority, then by the coordination issue's list, then oldest first. Do not invent a
+If settings key `ranking` has a `command`, run it from the repository root; else if it has a `file`, read that file.
+Either gives one line per issue, best first, as `#<number> <reason>`: that is the ranking, and the reason is the
+row's "why here". A command that fails or prints no such line means the list is unavailable (say why), never a
+guess. If the project keeps a roadmap with a ranking some other way (a page), use its rows as the ranking; otherwise order by label priority, then by the coordination issue's list, then oldest first. Do not invent a
 ranking the project doesn't have.
 
 1. **First: is anything broken?** Read the latest deploy run (if the project deploys) and the latest checks run on
@@ -56,7 +59,7 @@ ranking the project doesn't have.
 **Deferred** · 2 issues
 ```
 
-The time is read from `TZ=<time_zone> date` and written with its zone abbreviation.
+The time is read from `TZ=<time_zone> date` and written with settings key `time_label` when it is set, else with its zone abbreviation.
 
 - **Every ordered row says why it is where it is.** Without the reason the order is an assertion the owner must
   take on trust. A top-ten slice is fine; a list of bare titles is not.

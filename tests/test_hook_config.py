@@ -90,6 +90,15 @@ class Config(HookCase):
             c = self.load()
             self.assertEqual((c["decision_records"], len(c["problems"])), ({"formatter": None, "inbox_check": None}, 1), bad)
 
+    def test_ranking_command_or_file(self):
+        self.settings(ranking={"file": "docs/rank.txt"})
+        c = self.load()
+        self.assertEqual((c["ranking"], c["problems"]), ({"command": None, "file": "docs/rank.txt"}, []))
+        for bad in ({"command": ""}, {"cmd": "x"}, "x", {"file": 1}):
+            self.settings(ranking=bad)
+            c = self.load()
+            self.assertEqual((c["ranking"], len(c["problems"])), ({"command": None, "file": None}, 1), bad)
+
     def test_claim_branch_pattern_needs_one_n(self):
         self.settings(claim_branch_pattern="agent/issue-{n}")
         c = self.load()
