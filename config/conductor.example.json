@@ -27,6 +27,10 @@
     "draft_prs": true
   },
   "claim_branch_pattern": null,
+  "ranking": {
+    "command": null,
+    "file": null
+  },
   "stop_check": {
     "fetch": true,
     "signature_check": false
