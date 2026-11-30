@@ -117,8 +117,17 @@
         },
         "codeowners_wait": {
           "type": "boolean"
+        },
+        "no_review": {
+          "type": "boolean",
+          "description": "True: no review is asked for or waited on; a session merges its own pull request once the required checks are green. Implies codeowners_wait false."
         }
       }
+    },
+    "claim_branch_pattern": {
+      "type": ["string", "null"],
+      "pattern": "^[^{}]*\\{n\\}[^{}]*$",
+      "description": "Branch name a session uses for an issue, with {n} for the issue number, for example agent/issue-{n}. For projects whose own tooling reads claims from branch names. Null: any branch name."
     },
     "session_start_lines": {
       "type": "array",

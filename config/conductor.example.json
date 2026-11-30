@@ -22,8 +22,10 @@
   },
   "merge": {
     "auto_merge": true,
-    "codeowners_wait": true
+    "codeowners_wait": true,
+    "no_review": false
   },
+  "claim_branch_pattern": null,
   "session_start_lines": [],
   "disabled_hooks": []
 }

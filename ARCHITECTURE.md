@@ -50,7 +50,8 @@ call through. Keys:
 | `handover` | `{"restart_prompt_at": 0.5, "fresh_session_at": 0.7}` | handover rules |
 | `claim_live_hours` | `2` | pr-owner, issue-claim |
 | `overnight_pause` | `{"enabled": true}` | the overnight pause: no merges, deploys, spend or check-ins until resumed |
-| `merge` | `{"auto_merge": true, "codeowners_wait": true}` | merge rules |
+| `merge` | `{"auto_merge": true, "codeowners_wait": true, "no_review": false}` | merge rules |
+| `claim_branch_pattern` | `"agent/issue-{n}"` | sub-session rule: branch name for an issue |
 | `disabled_hooks` | `["issue_search_first", "stop_check"]` | hooks switched off because the project runs its own for that job |
 | `session_start_lines` | `["Before pushing run: npm test"]` | project lines printed at session start |
 
