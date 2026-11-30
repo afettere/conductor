@@ -22,6 +22,9 @@ DEFAULTS = {
     "overnight_pause": {"enabled": True},
     "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False, "draft_prs": True},
     "claim_branch_pattern": None,
+    "bash_guards": {"github_poll": True, "pgrep_self_match": True, "background_timeout": True, "secret_file_write": True},
+    "background_timeout_minutes": 60,
+    "agent_git_identity": None,
     "session_start_lines": [],
     "disabled_hooks": [],
 }
@@ -66,6 +69,10 @@ CHECKS = {
     "claim_live_hours": lambda v: _is_num(v) and v > 0,
     "overnight_pause": lambda v: isinstance(v, dict) and isinstance(v.get("enabled", True), bool),
     "merge": lambda v: isinstance(v, dict) and all(isinstance(x, bool) for x in v.values()),
+    "bash_guards": lambda v: isinstance(v, dict) and all(isinstance(x, bool) for x in v.values()),
+    "background_timeout_minutes": lambda v: _is_num(v) and v > 0,
+    "agent_git_identity": lambda v: v is None or (isinstance(v, dict) and set(v) == {"name", "email"}
+                                                  and all(isinstance(x, str) and x for x in v.values())),
     "claim_branch_pattern": lambda v: v is None or (isinstance(v, str) and v.count("{n}") == 1),
     "session_start_lines": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
     "disabled_hooks": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),

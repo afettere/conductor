@@ -52,6 +52,8 @@ call through. Keys:
 | `overnight_pause` | `{"enabled": true}` | the overnight pause: no merges, deploys, spend or check-ins until resumed |
 | `merge` | `{"auto_merge": true, "codeowners_wait": true, "no_review": false, "draft_prs": true}` | merge rules |
 | `claim_branch_pattern` | `"agent/issue-{n}"` | sub-session rule: branch name for an issue |
+| `bash_guards`, `background_timeout_minutes` | `{"github_poll": true, …}`, `60` | `hooks/bash_guards.py` |
+| `agent_git_identity` | `{"name": "Claude", "email": "<address>"}` | session_start: git author through `CLAUDE_ENV_FILE` |
 | `disabled_hooks` | `["issue_search_first", "stop_check"]` | hooks switched off because the project runs its own for that job |
 | `session_start_lines` | `["Before pushing run: npm test"]` | project lines printed at session start |
 

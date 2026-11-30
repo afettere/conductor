@@ -128,6 +128,25 @@
         }
       }
     },
+    "bash_guards": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" },
+      "properties": {
+        "github_poll": { "type": "boolean", "description": "Refuse a loop that waits on api.github.com with no visible refusal." },
+        "pgrep_self_match": { "type": "boolean", "description": "Refuse pgrep/pkill -f patterns that match the running shell." },
+        "background_timeout": { "type": "boolean", "description": "Give a background command with no timeout background_timeout_minutes." },
+        "secret_file_write": { "type": "boolean", "description": "Refuse writes to .env, *.pem, *.key, id_rsa, id_ed25519." }
+      },
+      "description": "Switch each general Bash guard on or off. All default to on."
+    },
+    "background_timeout_minutes": { "type": "number", "exclusiveMinimum": 0, "description": "Timeout given to a background Bash command that names none. Default 60." },
+    "agent_git_identity": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "email"],
+      "properties": { "name": { "type": "string", "minLength": 1 }, "email": { "type": "string", "minLength": 1 } },
+      "description": "Git author and committer a session commits as. Set at session start through the session environment file. Null: leave git alone."
+    },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",
@@ -151,6 +170,7 @@
           "pr_closing_words",
           "pr_owner",
           "conductor_no_commands",
+          "bash_guards",
           "stop_check"
         ]
       },
