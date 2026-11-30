@@ -22,6 +22,7 @@ DEFAULTS = {
     "overnight_pause": {"enabled": True},
     "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False, "draft_prs": True},
     "claim_branch_pattern": None,
+    "label_vocabulary": None,
     "ranking": {"command": None, "file": None},
     "stop_check": {"fetch": True, "signature_check": False},
     "time_label": None,
@@ -86,6 +87,7 @@ CHECKS = {
     "stop_check": lambda v: isinstance(v, dict) and set(v) <= {"fetch", "signature_check"} and all(isinstance(x, bool) for x in v.values()),
     "ranking": lambda v: isinstance(v, dict) and set(v) <= {"command", "file"}
                          and all(x is None or (isinstance(x, str) and x) for x in v.values()),
+    "label_vocabulary": lambda v: v is None or (isinstance(v, str) and v),
     "claim_branch_pattern": lambda v: v is None or (isinstance(v, str) and v.count("{n}") == 1),
     "session_start_lines": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
     "disabled_hooks": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
