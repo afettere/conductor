@@ -59,6 +59,7 @@ call through. Keys:
 | `stop_check` | `{"fetch": true, "signature_check": false}` | `hooks/stop_check.py` |
 | `ranking` | `{"command": "node scripts/rank.mjs", "file": null}` | the `whats-next` skill |
 | `label_vocabulary` | `".claude/labels.json"` | `hooks/label_guard.py` |
+| `dedup` | `{"near_duplicates": true, "pr_file_overlap": true, "similarity": 0.6}` | `hooks/dedup_check.py` |
 | `disabled_hooks` | `["issue_search_first", "stop_check"]` | hooks switched off because the project runs its own for that job |
 | `session_start_lines` | `["Before pushing run: npm test"]` | project lines printed at session start |
 
