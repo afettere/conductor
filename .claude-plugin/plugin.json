@@ -1,0 +1,18 @@
+{
+  "name": "conductor",
+  "version": "0.1.0",
+  "description": "A session system for Claude Code on any GitHub project: one conductor, a desk, an orchestrator per epic, and sub-sessions that do the work.",
+  "author": {
+    "name": "afettere",
+    "url": "https://github.com/afettere"
+  },
+  "license": "MIT",
+  "keywords": [
+    "sessions",
+    "orchestration",
+    "decisions",
+    "github"
+  ],
+  "repository": "https://github.com/afettere/conductor",
+  "homepage": "https://github.com/afettere/conductor"
+}

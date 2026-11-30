@@ -1,0 +1,26 @@
+{
+  "$schema": "./conductor.schema.json",
+  "owner_name": "Owner",
+  "time_zone": "America/Denver",
+  "repo": "example-org/example-repo",
+  "coordination_issue": 1,
+  "inbox_url": "https://claude.ai/artifact/REPLACE_ME",
+  "decisions_dir": "docs/decisions",
+  "conductor_session": null,
+  "desk_session": null,
+  "orchestrator_sessions": [],
+  "handover": {
+    "restart_prompt_at": 0.5,
+    "fresh_session_at": 0.7
+  },
+  "claim_live_hours": 2,
+  "overnight_pause": {
+    "enabled": true
+  },
+  "merge": {
+    "auto_merge": true,
+    "codeowners_wait": true
+  },
+  "session_start_lines": [],
+  "disabled_hooks": []
+}

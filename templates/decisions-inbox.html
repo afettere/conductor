@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decisions Inbox</title>
+<!--
+  Conductor template: the owner's decisions inbox page. /conductor-setup publishes it once (Artifact tool, with
+  the db and user capabilities). {{owner_name}}, {{time_zone}} and {{repo}} come from .claude/conductor.json.
+  Records live in the page's database, collection "questions", one document per request; sessions add and read them
+  with ArtifactData. Record fields are listed in templates/decision-record.md ("Inbox record").
+-->
+<style>
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --fg: #1b2024; --muted: #5d6770; --line: #d9dee3;
+  --accent: #2456a6; --accent-soft: #e0eafa; --warn: #9a5a00; --warn-soft: #fbeed6;
+  --bad: #a33a2c; --bad-soft: #f8e0dc; --good: #2f6b2a; --good-soft: #e1f0dc;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121519; --surface: #1a1e24; --fg: #e6eaee; --muted: #9aa5af; --line: #2d343c;
+    --accent: #7aa7ee; --accent-soft: #1e2d47; --warn: #e6b35c; --warn-soft: #3a2d14;
+    --bad: #f08a7a; --bad-soft: #3f1f1a; --good: #93d18a; --good-soft: #1f3a1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121519; --surface: #1a1e24; --fg: #e6eaee; --muted: #9aa5af; --line: #2d343c;
+  --accent: #7aa7ee; --accent-soft: #1e2d47; --warn: #e6b35c; --warn-soft: #3a2d14;
+  --bad: #f08a7a; --bad-soft: #3f1f1a; --good: #93d18a; --good-soft: #1f3a1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font); padding: 0 16px 48px; }
+.wrap { max-width: 860px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 24px 0 4px; }
+.sub { color: var(--muted); margin: 0 0 12px; max-width: 65ch; }
+.bar { position: sticky; top: 0; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; z-index: 5; }
+.tabs, .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { font: 600 0.9rem var(--font); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+select, input[type=search], textarea { font: 0.9rem var(--font); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.filters select, .filters input { flex: 1 1 160px; min-width: 0; }
+.status { color: var(--muted); font-size: 0.85rem; min-height: 1.2em; }
+.status.err { color: var(--bad); }
+#list { display: grid; gap: 12px; padding-block: 16px; }
+.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 24px 20px; color: var(--muted); }
+details.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.q.urgent { border-color: var(--bad); }
+details.q > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; gap: 6px; }
+details.q > summary::-webkit-details-marker { display: none; }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.chip { font: 600 0.72rem var(--font); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 4px; padding: 2px 6px; background: var(--accent-soft); color: var(--accent); }
+.chip.urgent { background: var(--bad-soft); color: var(--bad); }
+.chip.recorded { background: var(--good-soft); color: var(--good); }
+.qtext { font-size: 1.02rem; font-weight: 600; margin: 0; max-width: 70ch; }
+.rec-line { font-size: 0.88rem; color: var(--muted); }
+.body { padding: 0 16px 16px; display: grid; gap: 12px; }
+.context p, .context ul, .context ol { margin: 0 0 6px; max-width: 70ch; }
+.context h4 { margin: 8px 0 0; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+a { color: var(--accent); }
+code, .code { font-family: var(--mono); font-size: 0.88em; background: var(--accent-soft); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+pre { margin: 0; overflow-x: auto; font: 0.86rem/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font: 600 0.78rem var(--font); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+.opt { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.opt .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.opt .rec { font: 600 0.7rem var(--font); text-transform: uppercase; color: var(--accent); }
+.opt .detail { grid-column: 2; margin: 0; font-size: 0.9rem; }
+.pc { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 0.85rem; }
+.pc ul { margin: 0; padding-left: 1.1em; }
+.pc h4 { margin: 0 0 2px; font-size: 0.72rem; text-transform: uppercase; }
+.pc .pro h4 { color: var(--good); } .pc .con h4 { color: var(--bad); }
+label.field { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+textarea { width: 100%; min-height: 60px; resize: vertical; }
+.btn { font: 600 0.9rem var(--font); border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.answer-box { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+footer { color: var(--muted); font-size: 0.82rem; max-width: 70ch; }
+@media (max-width: 560px) { .pc { grid-template-columns: 1fr; } .bar { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Decisions waiting on {{owner_name}}</h1>
+  <p class="sub">Every open question from the sessions, in one place. Pick an option or write your own; it saves as soon as you choose. Sessions read your answers from here and record them as decisions.</p>
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Which questions">
+      <button class="tab" role="tab" data-tab="open" aria-selected="true">Open <span id="n-open">0</span></button>
+      <button class="tab" role="tab" data-tab="answered" aria-selected="false">Answered <span id="n-answered">0</span></button>
+      <button class="tab" role="tab" data-tab="recorded" aria-selected="false">Recorded <span id="n-recorded">0</span></button>
+    </div>
+    <div class="filters">
+      <select id="f-kind" aria-label="Kind of request">
+        <option value="">Every kind of request</option>
+        <option value="decide">Decide</option><option value="review">Review</option>
+        <option value="do">Do</option><option value="answer">Answer</option>
+      </select>
+      <select id="f-area" aria-label="Area"><option value="">Every area</option></select>
+      <input id="f-search" type="search" placeholder="Search questions or issue numbers" aria-label="Search">
+    </div>
+    <div class="status" id="status" role="status">Loading the questions…</div>
+  </div>
+  <main id="list"><div class="empty">Questions appear here. Each session adds its questions for {{owner_name}} to this page.</div></main>
+  <footer>Times are {{time_zone}}. An answer saves at once and can be changed until a session records it as a decision.</footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  const TZ = "{{time_zone}}";
+  const ISSUES = "https://github.com/{{repo}}/issues/";
+  const state = { docs: new Map(), tab: "open", area: "", kind: "", q: "", db: null, canWrite: true, openIds: new Set() };
+  const $ = (id) => document.getElementById(id);
+  const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  }
+  // Record text is a small, safe Markdown subset: "## " headings, "1. " and "- " lists, ``` blocks, `code`, **bold**
+  // and https links. Everything is set as text; no HTML in a record is ever read.
+  function inline(text) {
+    const frag = document.createDocumentFragment();
+    const re = /`([^`]+)`|\*\*([^*]+)\*\*|(https:\/\/[^\s<>()"']+[^\s<>()"'.,;:!?])/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) frag.append(text.slice(last, m.index));
+      if (m[1] != null) frag.append(el("code", { text: m[1] }));
+      else if (m[2] != null) frag.append(el("b", { text: m[2] }));
+      else frag.append(el("a", { href: m[3], target: "_blank", rel: "noopener", text: m[3] }));
+      last = re.lastIndex;
+    }
+    if (last < text.length) frag.append(text.slice(last));
+    return frag;
+  }
+  function richText(text) {
+    const frag = document.createDocumentFragment();
+    const lines = str(text).replace(/\r\n?/g, "\n").split("\n");
+    let para = [], list = null, kind = "";
+    const flushPara = () => { if (para.length) { const p = el("p"); p.append(inline(para.join(" "))); frag.append(p); para = []; } };
+    const flushList = () => { if (list) { frag.append(list); list = null; kind = ""; } };
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^\s*```/.test(line)) {
+        flushPara(); flushList();
+        const code = [];
+        for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
+        frag.append(el("pre", null, el("code", { text: code.join("\n") })));
+        continue;
+      }
+      const h = /^#{2,4}\s+(.*)$/.exec(line), ol = /^\s*\d+[.)]\s+(.*)$/.exec(line), ul = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (h) { flushPara(); flushList(); const t = el("h4"); t.append(inline(h[1])); frag.append(t); }
+      else if (ol || ul) {
+        flushPara();
+        const k = ol ? "ol" : "ul";
+        if (kind !== k) { flushList(); list = el(k); kind = k; }
+        const li = el("li"); li.append(inline((ol || ul)[1])); list.append(li);
+      } else if (!line.trim()) { flushPara(); flushList(); }
+      else { flushList(); para.push(line.trim()); }
+    }
+    flushPara(); flushList();
+    return frag;
+  }
+  const KINDS = { decide: "Decide", review: "Review", do: "Do", answer: "Answer" };
+  const kindOf = (r) => (str(r.kind).trim().toLowerCase() || "decide");
+  const kindLabel = (r) => KINDS[kindOf(r)] || str(r.kind);
+  function fmtTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return str(iso);
+    return d.toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+  function sortKey(r) {
+    const pri = Number.isFinite(r.priority) ? r.priority : Infinity;
+    return [r.urgent ? 0 : 1, pri, str(r.askedAt), str(r.id)];
+  }
+  function cmp(a, b) {
+    const ka = sortKey(a), kb = sortKey(b);
+    for (let i = 0; i < ka.length; i++) { if (ka[i] < kb[i]) return -1; if (ka[i] > kb[i]) return 1; }
+    return 0;
+  }
+  function counts() {
+    const c = { open: 0, answered: 0, recorded: 0 };
+    for (const r of state.docs.values()) if (c[r.status] != null) c[r.status]++;
+    for (const k of Object.keys(c)) $("n-" + k).textContent = c[k];
+  }
+  function fillAreas() {
+    const sel = $("f-area"), cur = sel.value;
+    const areas = [...new Set([...state.docs.values()].map((r) => str(r.area)).filter(Boolean))].sort();
+    sel.replaceChildren(el("option", { value: "", text: "Every area" }), ...areas.map((a) => el("option", { value: a, text: a })));
+    sel.value = areas.includes(cur) ? cur : "";
+  }
+  function answerSummary(r) {
+    if (r.answerChoice === "own") return str(r.answerText);
+    const o = arr(r.options).find((x) => x && x.key === r.answerChoice);
+    return o ? str(o.key) + ". " + str(o.label) : str(r.answerText);
+  }
+  function render() {
+    counts();
+    const q = state.q.trim().toLowerCase();
+    const rows = [...state.docs.values()].filter((r) => r.status === state.tab)
+      .filter((r) => !state.area || r.area === state.area)
+      .filter((r) => !state.kind || kindOf(r) === state.kind)
+      .filter((r) => !q || [r.question, r.context, r.issueTitle, "#" + r.issue, r.id].map(str).join(" ").toLowerCase().includes(q))
+      .sort(cmp);
+    $("list").replaceChildren(...(rows.length ? rows.map(card) : [el("div", { class: "empty", text: "Nothing here." })]));
+  }
+  function card(r) {
+    const opts = arr(r.options), rec = opts.find((o) => o && o.recommended);
+    const d = el("details", { class: "q" + (r.urgent ? " urgent" : ""), id: "q-" + str(r.id) });
+    if (state.openIds.has(r.id)) d.open = true;
+    d.addEventListener("toggle", () => { d.open ? state.openIds.add(r.id) : state.openIds.delete(r.id); });
+    const eyebrow = el("div", { class: "eyebrow" },
+      el("span", { class: "chip", text: kindLabel(r) }), el("span", { text: str(r.id) }),
+      el("span", { text: "#" + str(r.issue) + " " + str(r.issueTitle) }),
+      r.urgent ? el("span", { class: "chip urgent", text: "Urgent" }) : null,
+      r.status === "recorded" ? el("span", { class: "chip recorded", text: "Recorded" + (r.recordedAs ? " as " + str(r.recordedAs) : "") }) : null);
+    d.append(el("summary", null, eyebrow, el("p", { class: "qtext" }, inline(str(r.question))),
+      r.status === "open"
+        ? (rec ? el("div", { class: "rec-line" }, "Recommended: ", el("b", { text: str(rec.key) + ". " + str(rec.label) })) : null)
+        : el("div", { class: "rec-line" }, "Your answer: ", el("b", { text: answerSummary(r) }))));
+    const body = el("div", { class: "body" });
+    if (r.context) body.append(el("div", { class: "context" }, richText(r.context)));
+    const links = el("div");
+    if (Number.isInteger(r.issue)) links.append(el("a", { href: ISSUES + r.issue, target: "_blank", rel: "noopener", text: "Open issue #" + r.issue }), " · ");
+    links.append("Asked by " + str(r.askedBy) + (r.askedAt ? ", " + fmtTime(r.askedAt) : ""));
+    body.append(links);
+    if (r.status !== "open") {
+      const box = el("div", { class: "answer-box" }, el("b", { text: "Answer: " }), answerSummary(r));
+      if (r.answerNote) box.append(el("p", { text: "Note: " + str(r.answerNote) }));
+      if (r.answeredAt) box.append(el("p", { text: "Answered " + fmtTime(r.answeredAt) }));
+      body.append(box);
+    }
+    if (r.status !== "recorded") body.append(answerForm(r, opts));
+    d.append(body);
+    return d;
+  }
+  function answerForm(r, opts) {
+    const wrap = el("div", { style: "display:grid;gap:12px" });
+    const fs = el("fieldset", null, el("legend", { text: r.status === "answered" ? "Change your answer" : "Choose an option" }));
+    const noteArea = el("textarea", { id: "note-" + r.id, rows: "2", placeholder: "Optional note for the session" });
+    noteArea.value = str(r.answerNote);
+    for (const o of opts) {
+      if (!o) continue;
+      const picked = r.answerChoice === o.key;
+      const input = el("input", { type: "radio", name: "pick-" + r.id, value: str(o.key), id: "pick-" + r.id + "-" + str(o.key) });
+      input.checked = picked; input.disabled = !state.canWrite;
+      const pc = el("div", { class: "pc" },
+        el("div", { class: "pro" }, el("h4", { text: "For" }), el("ul", null, ...arr(o.pros).map((p) => el("li", { text: str(p) })))),
+        el("div", { class: "con" }, el("h4", { text: "Against" }), el("ul", null, ...arr(o.cons).map((p) => el("li", { text: str(p) })))));
+      fs.append(el("label", { class: "opt" + (picked ? " picked" : ""), for: input.id }, input,
+        el("div", { class: "head" }, el("b", { text: str(o.key) }), el("span", { text: str(o.label) }), o.recommended ? el("span", { class: "rec", text: "Recommended" }) : null),
+        o.detail ? el("p", { class: "detail", text: str(o.detail) }) : null, pc));
+      input.addEventListener("change", () => save(r, { answerChoice: str(o.key), answerText: str(o.key) + ". " + str(o.label) }, noteArea.value));
+    }
+    wrap.append(fs);
+    const ownArea = el("textarea", { id: "own-" + r.id, rows: "2", placeholder: "Something else: write your own answer" });
+    ownArea.value = r.answerChoice === "own" ? str(r.answerText) : "";
+    const saved = el("span", { role: "status" });
+    const ownBtn = el("button", { class: "btn", type: "button", text: "Save my own answer" });
+    ownBtn.addEventListener("click", () => {
+      const t = ownArea.value.trim();
+      if (!t) { saved.textContent = "Write your answer first."; return; }
+      save(r, { answerChoice: "own", answerText: t }, noteArea.value, saved);
+    });
+    if (!state.canWrite) { ownArea.disabled = noteArea.disabled = ownBtn.disabled = true; }
+    wrap.append(el("label", { class: "field", for: ownArea.id }, "Your own answer", ownArea),
+      el("label", { class: "field", for: noteArea.id }, "Note (optional)", noteArea), el("div", null, ownBtn, " ", saved));
+    return wrap;
+  }
+  const writing = new Set();
+  function setStatus(t, err) { $("status").textContent = t; $("status").classList.toggle("err", !!err); }
+  async function save(r, ans, note, savedEl) {
+    if (!state.db || !state.canWrite) { setStatus("Answers can't be saved from this view.", true); return; }
+    if (writing.has(r.id)) return;
+    writing.add(r.id); state.openIds.add(r.id); setStatus("Saving…");
+    try {
+      await state.db.doc("questions/" + r.id).update({
+        status: "answered", answerChoice: ans.answerChoice, answerText: ans.answerText,
+        answerNote: str(note).trim(), answeredAt: new Date().toISOString(),
+      });
+      setStatus("Saved. The answer is in the Answered tab until a session records it.");
+      if (savedEl) savedEl.textContent = "Saved";
+    } catch (e) {
+      setStatus("The answer didn't save (" + str(e && e.code || "error") + "). Try again in a moment.", true);
+    } finally { writing.delete(r.id); }
+  }
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+    state.tab = b.dataset.tab;
+    document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    render();
+  }));
+  $("f-kind").addEventListener("change", (e) => { state.kind = e.target.value; render(); });
+  $("f-area").addEventListener("change", (e) => { state.area = e.target.value; render(); });
+  let t;
+  $("f-search").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
+  async function start() {
+    if (!window.claude || !window.claude.use) { setStatus("Open this page on claude.ai to see the questions.", true); return; }
+    const db = await window.claude.use("db");
+    if (!db) { setStatus("The questions can't be reached from this view.", true); return; }
+    state.db = db;
+    db.collection("questions").onSnapshot((snap) => {
+      state.docs.clear();
+      for (const d of snap.docs) { const v = d.data(); if (v && typeof v === "object") state.docs.set(d.id, Object.assign({}, v, { id: d.id })); }
+      setStatus("Up to date · " + new Date().toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit", timeZoneName: "short" }));
+      fillAreas(); render();
+    }, (e) => setStatus("The questions stopped updating (" + str(e && e.code) + "). Reload the page.", true));
+  }
+  start();
+})();
+</script>
+</body>
+</html>

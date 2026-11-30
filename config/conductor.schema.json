@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Conductor settings (.claude/conductor.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "owner_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Used in decision cards and the NEEDS YOU block."
+    },
+    "time_zone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "IANA zone for the clock line and every time written for the owner."
+    },
+    "repo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[\\w.-]+/[\\w.-]+$",
+      "description": "owner/name; issue search, claims, pr-owner."
+    },
+    "coordination_issue": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "inbox_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decisions_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conductor_session": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Session id; the conductor may not run Bash."
+    },
+    "desk_session": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "orchestrator_sessions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Session ids allowed to write a NEEDS YOU block, besides the conductor and desk."
+    },
+    "handover": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      },
+      "properties": {
+        "restart_prompt_at": {
+          "type": "number"
+        },
+        "fresh_session_at": {
+          "type": "number"
+        }
+      }
+    },
+    "claim_live_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "How long a claimant counts as live."
+    },
+    "overnight_pause": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "properties": {
+        "auto_merge": {
+          "type": "boolean"
+        },
+        "codeowners_wait": {
+          "type": "boolean"
+        }
+      }
+    },
+    "session_start_lines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lines printed at session start."
+    },
+    "disabled_hooks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "session_start",
+          "prompt",
+          "issue_search_first",
+          "pr_closing_words",
+          "pr_owner",
+          "conductor_no_commands",
+          "stop_check"
+        ]
+      },
+      "description": "Hooks of this plugin to switch off because the project already runs its own hook for the same job."
+    }
+  }
+}

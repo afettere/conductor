@@ -1,0 +1,145 @@
+"""The one reader of the project's settings file, `.claude/conductor.json` (ARCHITECTURE.md, "The settings file").
+
+Every hook reads settings through `load()` and nothing else. A missing file gives the defaults and `found=False`;
+`missing_notice()` then says once per project how to run `/conductor-setup`. A bad value is reported in `problems`
+and replaced by its default, so a typo in the file never stops a hook.
+"""
+import json, os, re, tempfile
+
+DEFAULTS = {
+    "owner_name": "the owner",
+    "time_zone": "UTC",
+    "repo": None,
+    "coordination_issue": None,
+    "inbox_url": None,
+    "decisions_dir": "docs/decisions",
+    "conductor_session": None,
+    "desk_session": None,
+    "orchestrator_sessions": [],
+    "handover": {"restart_prompt_at": 0.5, "fresh_session_at": 0.7},
+    "claim_live_hours": 2,
+    "overnight_pause": {"enabled": True},
+    "merge": {"auto_merge": True, "codeowners_wait": True},
+    "session_start_lines": [],
+    "disabled_hooks": [],
+}
+
+
+def _is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+CHECKS = {
+    "owner_name": lambda v: isinstance(v, str) and v,
+    "time_zone": lambda v: isinstance(v, str) and v,
+    "repo": lambda v: v is None or (isinstance(v, str) and re.fullmatch(r"[\w.-]+/[\w.-]+", v)),
+    "coordination_issue": lambda v: v is None or (isinstance(v, int) and not isinstance(v, bool) and v > 0),
+    "inbox_url": lambda v: v is None or isinstance(v, str),
+    "decisions_dir": lambda v: isinstance(v, str) and v,
+    "conductor_session": lambda v: v is None or (isinstance(v, str) and v),
+    "desk_session": lambda v: v is None or (isinstance(v, str) and v),
+    "orchestrator_sessions": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
+    "handover": lambda v: isinstance(v, dict) and all(_is_num(x) and 0 < x <= 1 for x in v.values()),
+    "claim_live_hours": lambda v: _is_num(v) and v > 0,
+    "overnight_pause": lambda v: isinstance(v, dict) and isinstance(v.get("enabled", True), bool),
+    "merge": lambda v: isinstance(v, dict) and all(isinstance(x, bool) for x in v.values()),
+    "session_start_lines": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
+    "disabled_hooks": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
+}
+
+
+def project_dir(event=None, env=None):
+    env = os.environ if env is None else env
+    return env.get("CLAUDE_PROJECT_DIR") or (event or {}).get("cwd") or os.getcwd()
+
+
+def path(event=None, env=None):
+    return os.path.join(project_dir(event, env), ".claude", "conductor.json")
+
+
+def load(event=None, env=None):
+    """Settings as a dict: the defaults with the file's valid values over them, plus `found` and `problems`."""
+    out = json.loads(json.dumps(DEFAULTS))
+    out["found"], out["problems"] = False, []
+    try:
+        with open(path(event, env), encoding="utf-8") as f:
+            raw = json.load(f)
+    except FileNotFoundError:
+        return out
+    except (OSError, ValueError) as e:
+        out["found"] = True
+        out["problems"].append(f"cannot read {path(event, env)}: {e.__class__.__name__}")
+        return out
+    out["found"] = True
+    if not isinstance(raw, dict):
+        out["problems"].append("the settings file must hold a JSON object")
+        return out
+    for key, value in raw.items():
+        if key not in DEFAULTS:
+            if not key.startswith("$") and key != "comment":
+                out["problems"].append(f"unknown key {key!r}")
+        elif not CHECKS[key](value):
+            out["problems"].append(f"bad value for {key!r}: {value!r}")
+        elif isinstance(DEFAULTS[key], dict):
+            out[key] = {**DEFAULTS[key], **value}
+        else:
+            out[key] = value
+    return out
+
+
+def missing_notice(event=None, env=None):
+    """The one-time line saying how to set the plugin up, or "" when the file exists or it was already said here."""
+    if load(event, env)["found"]:
+        return ""
+    marker = os.path.join(tempfile.gettempdir(), "conductor-notice-" + re.sub(r"\W", "_", project_dir(event, env)))
+    if os.path.exists(marker):
+        return ""
+    try:
+        open(marker, "w").close()
+    except OSError:
+        pass
+    return "Conductor: no .claude/conductor.json here, so its hooks are idle. Run /conductor-setup to create it."
+
+
+def session_id(event=None, env=None):
+    """This session's id, normalised so `session_01X`, `cse_01X` and `01X` compare equal; None when unknown."""
+    env = os.environ if env is None else env
+    return norm(env.get("CLAUDE_CODE_REMOTE_SESSION_ID") or (event or {}).get("session_id"))
+
+
+def norm(session):
+    if not session:
+        return None
+    m = re.search(r"(01[A-Za-z0-9]{20,})", session)
+    return m.group(1) if m else session
+
+
+def run_hook(handler):
+    """Run a hook's `handler(event, env) -> (exit_code, stdout, stderr)` as Claude Code does: JSON on stdin.
+
+    A hook fails open: an event it cannot read, or an error inside it, lets the call through.
+    """
+    import sys
+    try:
+        event = json.loads(sys.stdin.read() or "{}")
+        if not isinstance(event, dict):
+            event = {}
+    except ValueError:
+        event = {}
+    name = os.path.splitext(os.path.basename(sys.argv[0]))[0]
+    if name in load(event, os.environ)["disabled_hooks"]:
+        sys.exit(0)  # the project runs its own hook for this (settings key `disabled_hooks`)
+    try:
+        code, out, err = handler(event, os.environ)
+    except Exception:
+        code, out, err = 0, "", ""
+    if out:
+        sys.stdout.write(out if out.endswith("\n") else out + "\n")
+    if err:
+        sys.stderr.write(err if err.endswith("\n") else err + "\n")
+    sys.exit(code)
+
+
+def deny(reason):
+    return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                              "permissionDecisionReason": reason}})

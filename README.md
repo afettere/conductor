@@ -1,1 +1,179 @@
-# conductor
+# Conductor
+
+A Claude Code plugin that runs a GitHub project through a tree of long-lived Claude sessions: one **conductor** at
+the root, a **desk** that does its upkeep, an **orchestrator** for each epic, and **sub-sessions** that do the work.
+The owner sees only cards in one decisions inbox.
+
+## Why it exists
+
+One person can run a large project through many Claude sessions at once. Two things then run out.
+
+- **Context.** A session that works for hours fills its memory. When it is compressed, the session forgets what it
+  promised. Conductor makes each session hand over to a fresh one before that happens.
+- **The owner's attention.** Twenty sessions that each ask questions in their own chat bury the owner. Conductor sends
+  every question up the tree to one inbox. A session decides for itself everything that can be undone later.
+
+Everything else follows from those two limits.
+
+## The roles
+
+```
+                 owner
+                   │  answers cards in the decisions inbox
+                   ▼
+              conductor ──────────── desk
+          (routes, decides,     (runs the commands: records,
+           runs no commands)     the inbox, check-ins, upkeep)
+         ┌─────────┼─────────┐
+         ▼         ▼         ▼
+   orchestrator  orchestrator  orchestrator     one per epic
+     ┌──┴──┐       │
+     ▼     ▼       ▼
+    sub   sub     sub                          one issue or pull request each
+```
+
+- **Conductor.** The one session that oversees everything for the owner. It routes work, decides, and relays. It does
+  no work itself and runs no commands. It is the root of the session tree: it starts every orchestrator and every
+  successor. Rules: `rules/conductor.md`.
+- **Desk.** The conductor's hands. It writes decision records, keeps the inbox, runs the scheduled check-ins and does
+  any command the conductor needs. Rules: `rules/desk.md`.
+- **Orchestrator.** One for each epic, the title starting with `(orch) `. It draws the epic's tree of issues, starts
+  sub-sessions for ready work, reviews and merges what they deliver, and reports to the conductor in 5 lines or fewer.
+  The details go on the epic issue. Rules: `rules/orchestrator.md`.
+- **Sub-session.** Does one piece of work: one issue, one pull request. It never asks the owner anything. It sends
+  what it needs to its orchestrator, and closes out when its work has merged. Rules: `rules/sub-session.md`.
+
+## How the owner is asked
+
+- **Decision cards.** A question for the owner is a card in the decisions inbox, a web page made by `/conductor-setup`.
+  A card stands on its own. It gives 3 to 5 real options, the recommended one first, each with its advantages and
+  disadvantages. Every number on it says whether it was measured, inferred or guessed. The `decision-card` skill holds
+  the recipe.
+- **Only the owner's decisions.** Money, security, accounts, other people's things, anything that can't be undone, and
+  anything that changes an earlier decision of the owner's. A session makes every other choice itself, records it as
+  provisional, and carries on.
+- **The ⏸ NEEDS YOU block.** A session that waits on the owner puts `⏸ NEEDS YOU` in its title. Its last message ends
+  with one block: what is needed, where to answer, what it blocks, and since when. A request is shown once; an
+  unchanged request is not repeated.
+- **Decision records.** Each answer is written to `<decisions_dir>/D<issue>.md`, named after the issue it belongs to,
+  with the owner's own words and the time. Superseded text is struck through, never deleted.
+- **Steps only the owner can do** come as exact instructions: each command block starts with `cd` to the folder it
+  runs in, and each click path names every screen. The session does everything a tool can do itself.
+
+Rules: `rules/asking-the-owner.md`.
+
+## Handovers
+
+- **At 50% context**, a session posts a restart prompt on its epic issue (the conductor posts its own on the
+  coordination issue). The prompt holds everything a fresh session needs to carry on. Template:
+  `templates/restart-prompt.md`.
+- **At 70% context**, the session asks the conductor to start its successor from that prompt and then stops. The
+  conductor hands itself over the same way, without asking the owner.
+- **The who-runs-what log.** The coordination issue holds a comment for each change: which session runs which epic,
+  and who took over from whom. An epic issue's newest `<!-- epic-orchestrator session=… -->` comment names its
+  orchestrator.
+
+The thresholds are settings (`handover`). Rules: `rules/handover.md`.
+
+## Install
+
+```
+/plugin marketplace add afettere/conductor
+/plugin install conductor@conductor
+```
+
+Then, in the session that will be the conductor, run:
+
+```
+/conductor-setup
+```
+
+It asks for the settings and writes `.claude/conductor.json`. Then it files the coordination issue, publishes the
+decisions inbox, creates the decisions folder, the conductor's hourly check-in and the desk session. Run it again any
+time: it finds what exists and makes only what is missing.
+
+### The settings file, `.claude/conductor.json`
+
+Everything about your project lives here. The plugin itself names no project. The schema is
+`config/conductor.schema.json` and an example is `config/conductor.example.json`.
+
+| Key | What it is |
+| --- | --- |
+| `owner_name` | How cards and the ⏸ NEEDS YOU block name the owner. |
+| `time_zone` | The owner's IANA time zone, for example `America/Denver`. Every time written for the owner uses it. |
+| `repo` | The GitHub repository, `owner/name`. |
+| `coordination_issue` | The issue number of the who-runs-what log. Written by `/conductor-setup`. |
+| `inbox_url` | The link to the decisions inbox page. Written by `/conductor-setup`. |
+| `decisions_dir` | Where decision records go. Default `docs/decisions`. |
+| `conductor_session` | The conductor's session id. Written by `/conductor-setup`. |
+| `desk_session` | The desk's session id. Written by `/conductor-setup`. |
+| `orchestrator_sessions` | The orchestrators' session ids. Each adds its own when it claims an epic and removes it at close-out. |
+| `handover` | `restart_prompt_at` (default `0.5`) and `fresh_session_at` (default `0.7`), as fractions of the context. |
+| `claim_live_hours` | How long, in hours, a claim on an issue or pull request counts as live without activity. Default `2`. |
+| `overnight_pause` | `enabled`: whether a pause stops everything (merges, deploys, spending, check-ins) until it is resumed. |
+| `merge` | `auto_merge`: a session turns on auto-merge for its own pull request. `codeowners_wait`: a change to a path in `CODEOWNERS` waits for its code owner. |
+| `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
+| `disabled_hooks` | Hooks to switch off, by name (see below). |
+
+## The hooks
+
+All hooks are Python 3.11 or newer, standard library only. They fail open: when a hook can't read its input or
+reach GitHub, it lets the call through. With no settings file they stay idle and say once how to run
+`/conductor-setup`.
+
+| Hook | When | What it does |
+| --- | --- | --- |
+| `session_start` | session start | Prints `session_start_lines` and any problem in the settings file. |
+| `prompt` | every prompt | Prints the time from the clock in `time_zone`. If the prompt names `#n` and another live session holds it, says which. |
+| `issue_search_first` | before filing an issue | Refuses to file a new issue until the session has searched the existing ones. |
+| `pr_closing_words` | before writing a pull request | Refuses text like "does not close #12", which GitHub reads as closing #12. |
+| `pr_owner` | before a push, an auto-merge change or a claim | Refuses to touch a pull request or issue that another live session holds. |
+| `conductor_no_commands` | before a shell command | Refuses shell commands in the conductor's session. |
+| `stop_check` | end of a turn | Blocks ending a turn with unpushed work. Warns when a session that may not ask the owner writes a ⏸ NEEDS YOU block. |
+
+To turn one off, put its name in `disabled_hooks`, for example `["issue_search_first", "stop_check"]`. Do this when
+your project already runs its own hook for the same job.
+
+## The rules it enforces, and why
+
+Each comes from a real mistake. Each is a rule in `rules/` and, where a check can hold it, a hook or a test.
+
+- **The conductor runs no commands.** A conductor that does work stops watching the whole tree. The desk runs
+  commands for it.
+- **Sub-sessions never ask the owner.** Questions go up the tree, so the owner has one inbox and not twenty chats.
+- **Never work around a refused permission.** A refusal is a decision by a person or a policy. The session stops and
+  reports it, and the owner decides.
+- **Times come from the clock.** Sessions guess times badly. The clock line on every prompt gives the real time.
+- **Ratchet checks compare with the merge base.** A check that counts something (warnings, files, size) and allows no
+  increase must compare with where the branch left the default branch, not with the default branch's current tip.
+  Otherwise another pull request's change shows up as yours.
+- **Merges check their conditions first.** Before a merge, the session reads back for anything said to come first,
+  checks each against GitHub as it is now, and looks at everything the merge will carry. Rules: `rules/merging.md`.
+- **Nothing project-specific in the plugin.** Every project fact lives in the settings file. A test holds this
+  (see Contributing).
+
+## Limitations and costs
+
+- **Sessions are expensive.** A conductor, a desk and an orchestrator run all day before any work is done, and each
+  sub-session is a full session. Expect a cost many times that of one person in one chat.
+- **It is not for small projects.** For a handful of issues, one session is faster and cheaper. Conductor pays off when
+  several epics run at once for days.
+- **It needs GitHub and cloud sessions** that can start other sessions and send messages between them.
+- **It doesn't make sessions careful.** It catches some mistakes with hooks and asks for the rest in rules. Review what
+  merges.
+
+## Contributing
+
+- **Run the tests:** `python3 -m unittest discover -s tests`. Each hook is tested the way Claude Code runs it: JSON
+  on stdin, with the exit code and output checked. Nothing in the tests touches the network.
+- **Check the plugin:** `claude plugin validate .`.
+- **Keep it generic and private.** `tests/test_no_project_names.py` fails on email addresses, real session, task,
+  environment and page ids, decision ids, hosting names, and a list of private names. That list is kept as SHA-256
+  hashes, so the file names nobody. The file says how to add a name. CI runs these tests and a gitleaks secret scan of
+  the whole history on every push and pull request (`.github/workflows/test.yml`).
+- **Write for a newcomer:** plain English, short sentences, one idea per sentence.
+
+## Licence
+
+MIT, copyright The Conductor contributors: see `LICENSE`. Some skills are adapted from pstack by Lauren Tan, under
+pstack's own MIT licence: see `skills/PSTACK_NOTICE.md`.

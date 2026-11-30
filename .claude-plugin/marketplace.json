@@ -1,0 +1,14 @@
+{
+  "name": "conductor",
+  "owner": {
+    "name": "afettere"
+  },
+  "description": "One-plugin marketplace for the Conductor plugin.",
+  "plugins": [
+    {
+      "name": "conductor",
+      "source": "./",
+      "description": "Conductor, desk, orchestrators and sub-sessions for a GitHub project: hooks, rules, skills and a /conductor-setup command."
+    }
+  ]
+}

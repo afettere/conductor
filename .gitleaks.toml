@@ -1,0 +1,8 @@
+# Secret scan settings (CI: .github/workflows/test.yml). The default rules, plus one allowance: the denylist test
+# holds SHA-256 hashes of names that must not appear, which look like secrets and are not.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "hashes in the denylist test"
+paths = ['''tests/test_no_project_names\.py''']
