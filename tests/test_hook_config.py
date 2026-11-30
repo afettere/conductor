@@ -71,9 +71,15 @@ class Config(HookCase):
 
     def test_no_review_turns_codeowners_wait_off(self):
         self.settings(merge={"no_review": True})
-        self.assertEqual(self.load()["merge"], {"auto_merge": True, "codeowners_wait": False, "no_review": True})
+        self.assertEqual(self.load()["merge"], {"auto_merge": True, "codeowners_wait": False, "no_review": True, "draft_prs": True})
         self.settings(merge={"codeowners_wait": False})
         self.assertFalse(self.load()["merge"]["no_review"])
+
+    def test_draft_prs_defaults_true_and_can_be_off(self):
+        self.assertTrue(self.load()["merge"]["draft_prs"])
+        self.settings(merge={"draft_prs": False})
+        c = self.load()
+        self.assertEqual((c["merge"]["draft_prs"], c["problems"]), (False, []))
 
     def test_claim_branch_pattern_needs_one_n(self):
         self.settings(claim_branch_pattern="agent/issue-{n}")

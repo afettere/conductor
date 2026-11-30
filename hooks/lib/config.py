@@ -20,7 +20,7 @@ DEFAULTS = {
     "handover": {"restart_prompt_at": 0.5, "fresh_session_at": 0.7},
     "claim_live_hours": 2,
     "overnight_pause": {"enabled": True},
-    "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False},
+    "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False, "draft_prs": True},
     "claim_branch_pattern": None,
     "session_start_lines": [],
     "disabled_hooks": [],

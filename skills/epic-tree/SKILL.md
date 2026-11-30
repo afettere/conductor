@@ -198,7 +198,7 @@ in `create_session`'s `append_system_prompt`, never in the brief: pass the block
 filled in. It is part of the system prompt, which is cached, so the sub-session doesn't pay for it again on every
 turn. It holds: the task's reporting (to this session, by `send_message`, only at milestones, at most five lines);
 never asking the owner, and sending the owner's decisions up with 3 to 5 options; deciding reversible choices as
-provisional; the project's checks before every push and never weakening a check; a draft pull request, then ready
+provisional; the project's checks before every push and never weakening a check; a draft pull request (or a ready one when `merge` has `draft_prs` false), then ready
 with auto-merge once the checks pass locally, never switching auto-merge off and on, and watching with
 `subscribe_pr_activity`; owner steps only once they are safe to run; the owner's time zone; Claude Docs or Artifacts
 for anything the owner reads; the model it runs on; and keeping its context lean with helper agents. Don't repeat

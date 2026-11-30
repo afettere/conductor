@@ -112,7 +112,7 @@ Everything about your project lives here. The plugin itself names no project. Th
 | `handover` | `restart_prompt_at` (default `0.5`) and `fresh_session_at` (default `0.7`), as fractions of the context. |
 | `claim_live_hours` | How long, in hours, a claim on an issue or pull request counts as live without activity. Default `2`. |
 | `overnight_pause` | `enabled`: whether a pause stops everything (merges, deploys, spending, check-ins) until it is resumed. |
-| `merge` | `auto_merge`: a session turns on auto-merge for its own pull request. `codeowners_wait`: a change to a path in `CODEOWNERS` waits for its code owner. `no_review`: no review of any kind; a session merges its own pull request when the required checks are green (turns `codeowners_wait` off). |
+| `merge` | `auto_merge`: a session turns on auto-merge for its own pull request. `codeowners_wait`: a change to a path in `CODEOWNERS` waits for its code owner. `draft_prs` (default true): false makes sessions open pull requests ready, never draft. `no_review`: no review of any kind; a session merges its own pull request when the required checks are green (turns `codeowners_wait` off). |
 | `claim_branch_pattern` | The branch name a session uses for an issue, with `{n}` for the number, for example `agent/issue-{n}`. For projects whose own tooling reads claims from branch names. Default: any name. |
 | `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
 | `disabled_hooks` | Hooks to switch off, by name (see below). |
