@@ -182,6 +182,7 @@
       },
       "description": "Where whats-next reads the project's own ranking of issues (severity, journey tier, roadmap). Both null: it orders by label priority, then the coordination issue, then oldest first."
     },
+    "label_vocabulary": { "type": ["string", "null"], "description": "Path, relative to the repository root, of a JSON file {\"labels\": [...], \"patterns\": [...]}. A label written to an issue or pull request must be listed or match a pattern. Null: no check." },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",
@@ -207,6 +208,7 @@
           "conductor_no_commands",
           "bash_guards",
           "reply_format",
+          "label_guard",
           "stop_check"
         ]
       },

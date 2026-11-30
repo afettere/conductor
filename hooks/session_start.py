@@ -32,6 +32,9 @@ def handler(event, env):
     if cfg["problems"]:
         lines.append("Conductor: .claude/conductor.json has problems (the defaults are used for them): "
                      + "; ".join(cfg["problems"]))
+    vocab = cfg["label_vocabulary"]
+    if vocab and not os.path.isfile(os.path.join(config.project_dir(event, env), vocab)):
+        lines.append(f"Conductor: settings key `label_vocabulary` names {vocab}, which does not exist, so labels are not checked.")
     ident = cfg["agent_git_identity"]
     if ident:
         lines.append(git_identity(ident, env))

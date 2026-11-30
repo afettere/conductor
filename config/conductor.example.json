@@ -27,6 +27,7 @@
     "draft_prs": true
   },
   "claim_branch_pattern": null,
+  "label_vocabulary": null,
   "ranking": {
     "command": null,
     "file": null
