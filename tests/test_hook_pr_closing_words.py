@@ -46,6 +46,18 @@ class ClosingWords(HookCase):
         _, out, _ = self.run_hook("pr_closing_words.py", {"tool_name": "Bash", "tool_input": {"command": cmd}})
         self.assertTrue(denied(out))
 
+    def test_gh_api_writes_of_a_pull_request_are_read_too(self):
+        bad = "never fixes #4"
+        for cmd in (f"gh api repos/o/r/pulls -f title=x -f body='{bad}' -f head=h -f base=main",
+                    f"gh api -X PATCH repos/o/r/pulls/12 -f body='{bad}'",
+                    f"gh api repos/o/r/pulls/12 --method PATCH -F body=@- <<< '{bad}'"):
+            _, out, _ = self.run_hook("pr_closing_words.py", {"tool_name": "Bash", "tool_input": {"command": cmd}})
+            self.assertTrue(denied(out), cmd)
+        for cmd in ("gh api repos/o/r/pulls/12/comments -f body='never fixes #4'", "gh api repos/o/r/pulls/12",
+                    "gh api repos/o/r/pulls -f title=x -f body='Closes #4' -f head=h -f base=main",
+                    "gh api -X GET repos/o/r/pulls"):
+            self.assertEqual(self.run_hook("pr_closing_words.py", {"tool_name": "Bash", "tool_input": {"command": cmd}}), (0, "", ""), cmd)
+
     def test_calls_that_write_no_pull_request_are_left_alone(self):
         for ev in ({"tool_name": "Bash", "tool_input": {"command": "ls"}},
                    {"tool_name": "mcp__github__issue_write", "tool_input": {"body": "does not close #1"}},
