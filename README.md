@@ -117,6 +117,8 @@ Everything about your project lives here. The plugin itself names no project. Th
 | `bash_guards` | `github_poll`, `pgrep_self_match`, `background_timeout`, `secret_file_write`: each true (default) or false. `background_timeout_minutes` (default 60) is the timeout given to a background command that names none. |
 | `agent_git_identity` | `{name, email}`: sessions commit as this author through the session environment file, set at session start. Default null: git is left alone. |
 | `decision_records` | `formatter`: a command that writes the comment for a decision a session made itself (`--decision`, `--reason`, `--undo`, optional `--area`; prints the body). `inbox_check`: a command the desk runs on a decision record file before marking its inbox record recorded. Both default to none. |
+| `time_label` | A label written after every time, for example `MT`. The clock line shows it instead of the zone's own abbreviation (`MST`, `MDT`). Default none. |
+| `reply_format` | `check_time_label` (default true; needs `time_label`): the `reply_format` hook blocks a final message with a time that lacks the label. `check_issue_links` (default false): it blocks a `#N` that is not a link. |
 | `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
 | `disabled_hooks` | Hooks to switch off, by name (see below). |
 
@@ -135,6 +137,7 @@ reach GitHub, it lets the call through. With no settings file they stay idle and
 | `pr_owner` | before a push, an auto-merge change or a claim | Refuses to touch a pull request or issue that another live session holds. |
 | `conductor_no_commands` | before a shell command | Refuses shell commands in the conductor's session. |
 | `bash_guards` | before a shell command | Four guards, each switched in `bash_guards`: a loop that waits on api.github.com with no visible refusal; `pgrep -f` patterns that match the running shell; a background command with no timeout (given `background_timeout_minutes`, default 60); a write to `.env`, `*.pem`, `*.key`, `id_rsa` or `id_ed25519` (templates stay writable). |
+| `reply_format` | end of a turn | Blocks once when the last message has a time without `time_label`, or (if on) a `#N` that is not a link. |
 | `stop_check` | end of a turn | Blocks ending a turn with unpushed work. Warns when a session that may not ask the owner writes a ⏸ NEEDS YOU block. |
 
 To turn one off, put its name in `disabled_hooks`, for example `["issue_search_first", "stop_check"]`. Do this when

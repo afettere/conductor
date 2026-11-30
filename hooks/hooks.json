@@ -29,6 +29,7 @@
       }
     ],
     "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/reply_format.py\"", "timeout": 30 } ] },
       { "hooks": [ { "type": "command", "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/stop_check.py\"", "timeout": 30 } ] }
     ]
   }

@@ -15,7 +15,7 @@ class Registration(unittest.TestCase):
                     self.assertTrue(os.path.exists(os.path.join(HOOKS, m.group(1))), m.group(1))
                     seen.add(m.group(1))
         self.assertEqual(seen, {"session_start.py", "prompt.py", "issue_search_first.py", "pr_closing_words.py",
-                                "pr_owner.py", "conductor_no_commands.py", "bash_guards.py", "stop_check.py"})
+                                "pr_owner.py", "conductor_no_commands.py", "bash_guards.py", "reply_format.py", "stop_check.py"})
 
 
 if __name__ == "__main__":
