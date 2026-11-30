@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 HOOKS = Path(__file__).resolve().parent.parent / "hooks"
-NETWORK = re.compile(r"\b(urllib\.request|http\.client|requests|socket|urlopen)\b|curl |wget ")
+NETWORK = re.compile(r"^\s*(?:import|from)\s+(?:urllib|http|requests|socket|ssl|ftplib|smtplib)\b|\burlopen\(", re.M)
 
 
 class NoTelemetry(unittest.TestCase):

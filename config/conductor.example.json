@@ -27,6 +27,14 @@
     "draft_prs": true
   },
   "claim_branch_pattern": null,
+  "bash_guards": {
+    "github_poll": true,
+    "pgrep_self_match": true,
+    "background_timeout": true,
+    "secret_file_write": true
+  },
+  "background_timeout_minutes": 60,
+  "agent_git_identity": null,
   "session_start_lines": [],
   "disabled_hooks": []
 }

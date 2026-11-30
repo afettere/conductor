@@ -114,6 +114,8 @@ Everything about your project lives here. The plugin itself names no project. Th
 | `overnight_pause` | `enabled`: whether a pause stops everything (merges, deploys, spending, check-ins) until it is resumed. |
 | `merge` | `auto_merge`: a session turns on auto-merge for its own pull request. `codeowners_wait`: a change to a path in `CODEOWNERS` waits for its code owner. `draft_prs` (default true): false makes sessions open pull requests ready, never draft. `no_review`: no review of any kind; a session merges its own pull request when the required checks are green (turns `codeowners_wait` off). |
 | `claim_branch_pattern` | The branch name a session uses for an issue, with `{n}` for the number, for example `agent/issue-{n}`. For projects whose own tooling reads claims from branch names. Default: any name. |
+| `bash_guards` | `github_poll`, `pgrep_self_match`, `background_timeout`, `secret_file_write`: each true (default) or false. `background_timeout_minutes` (default 60) is the timeout given to a background command that names none. |
+| `agent_git_identity` | `{name, email}`: sessions commit as this author through the session environment file, set at session start. Default null: git is left alone. |
 | `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
 | `disabled_hooks` | Hooks to switch off, by name (see below). |
 
@@ -125,12 +127,13 @@ reach GitHub, it lets the call through. With no settings file they stay idle and
 
 | Hook | When | What it does |
 | --- | --- | --- |
-| `session_start` | session start | Prints `session_start_lines` and any problem in the settings file. |
+| `session_start` | session start | Prints `session_start_lines` and any problem in the settings file. Sets the git author when `agent_git_identity` is set. |
 | `prompt` | every prompt | Prints the time from the clock in `time_zone`. If the prompt names `#n` and another live session holds it, says which. |
 | `issue_search_first` | before filing an issue | Refuses to file a new issue until the session has searched the existing ones. |
 | `pr_closing_words` | before writing a pull request | Refuses text like "does not close #12", which GitHub reads as closing #12. |
 | `pr_owner` | before a push, an auto-merge change or a claim | Refuses to touch a pull request or issue that another live session holds. |
 | `conductor_no_commands` | before a shell command | Refuses shell commands in the conductor's session. |
+| `bash_guards` | before a shell command | Four guards, each switched in `bash_guards`: a loop that waits on api.github.com with no visible refusal; `pgrep -f` patterns that match the running shell; a background command with no timeout (given `background_timeout_minutes`, default 60); a write to `.env`, `*.pem`, `*.key`, `id_rsa` or `id_ed25519` (templates stay writable). |
 | `stop_check` | end of a turn | Blocks ending a turn with unpushed work. Warns when a session that may not ask the owner writes a ⏸ NEEDS YOU block. |
 
 To turn one off, put its name in `disabled_hooks`, for example `["issue_search_first", "stop_check"]`. Do this when
