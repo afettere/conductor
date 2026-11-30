@@ -119,6 +119,7 @@ Everything about your project lives here. The plugin itself names no project. Th
 | `decision_records` | `formatter`: a command that writes the comment for a decision a session made itself (`--decision`, `--reason`, `--undo`, optional `--area`; prints the body). `inbox_check`: a command the desk runs on a decision record file before marking its inbox record recorded. Both default to none. |
 | `time_label` | A label written after every time, for example `MT`. The clock line shows it instead of the zone's own abbreviation (`MST`, `MDT`). Default none. |
 | `reply_format` | `check_time_label` (default true; needs `time_label`): the `reply_format` hook blocks a final message with a time that lacks the label. `check_issue_links` (default false): it blocks a `#N` that is not a link. |
+| `stop_check` | `fetch` (default true): fetch origin before judging what is unpushed. `signature_check` (default false): tell once per commit about pushed commits with no signature where signing is set up. |
 | `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
 | `disabled_hooks` | Hooks to switch off, by name (see below). |
 

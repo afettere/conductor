@@ -165,6 +165,14 @@
         "check_issue_links": { "type": "boolean", "description": "Block a final message with a #N that is not a link. Default false." }
       }
     },
+    "stop_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fetch": { "type": "boolean", "description": "Fetch origin (pruning) before judging what is unpushed, so a merged-and-deleted branch is seen as that. Default true." },
+        "signature_check": { "type": "boolean", "description": "Tell once per commit about pushed commits with no signature where signing is set up. Default false." }
+      }
+    },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",
