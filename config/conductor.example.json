@@ -23,7 +23,8 @@
   "merge": {
     "auto_merge": true,
     "codeowners_wait": true,
-    "no_review": false
+    "no_review": false,
+    "draft_prs": true
   },
   "claim_branch_pattern": null,
   "session_start_lines": [],

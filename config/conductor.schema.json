@@ -118,6 +118,10 @@
         "codeowners_wait": {
           "type": "boolean"
         },
+        "draft_prs": {
+          "type": "boolean",
+          "description": "True (default): a session opens its pull request as a draft and marks it ready when the checks pass. False: it opens the pull request ready for review and never makes it a draft."
+        },
         "no_review": {
           "type": "boolean",
           "description": "True: no review is asked for or waited on; a session merges its own pull request once the required checks are green. Implies codeowners_wait false."

@@ -27,7 +27,8 @@ The block, between the lines:
   project's checks before every push (the lines printed at session start name them) and never weaken a check to get
   green: no skipped tests, no raised time limits or baselines without a reason. A ratchet check compares with the
   merge base, not with the tip of the default branch.
-- Pull requests: a draft while you work. Once the checks pass locally and the work is done, mark it ready and turn on
+- Pull requests: when `merge` has `draft_prs` true (the default) open it as a draft while you work; when false, open it
+  ready and never make it a draft (settings key `merge`). Once the checks pass locally and the work is done, mark it ready and turn on
   auto-merge without waiting for CI on the draft, if the project's settings allow it (settings key `merge`); the merge
   queue runs it. Turn auto-merge on only once the pull request shows the pushed commit, as a separate step, never in
   the same step as a push. Before auto-merge, re-read the conditions in the pull request and its comments. Never
