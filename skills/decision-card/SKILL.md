@@ -51,6 +51,8 @@ gets a push notification, and a card at the keyboard, pointing to the page.
    once, even if the cause isn't yours; only the owner's decisions wait, with other work meanwhile. A step only the
    owner can do comes as full, step-by-step instructions; every set of commands starts with `cd` to its folder. Steps
    that wait on a merge or a deploy go to them only once it has happened; never ahead as commands to paste.
+   A step a command can do is a checked-in, idempotent script run by one command, not a click path; a click path
+   stays only with `no API: <why>` (`rules/asking-the-owner.md`, "Owner steps are scripts, not clicks").
    **Show long work moving:** steps say how long they take and what prints; while waiting, update the owner every 10
    minutes.
 9. **Mark every request where the owner will see it:** a `⏸ NEEDS YOU · ` session title while waiting (an

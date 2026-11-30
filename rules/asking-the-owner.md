@@ -56,6 +56,16 @@ no command that opens a text editor. Steps go to the owner only once they are sa
 request that hasn't landed. Long work shows it is moving: steps say how long they take and what prints; while
 waiting, update the owner about every 10 minutes.
 
+**Owner steps are scripts, not clicks.** A step a command can do is a script checked into the project (for
+example under `tools/owner/`) and reviewed like any other code. The script is idempotent: a second run changes
+nothing and says so. It reads a secret only at a hidden prompt, never echoes or logs it, and never takes it as an
+argument. The card gives the one command that runs it and links the script's file in its pull request. A click path
+through a web page stays only where no API or command line can do the step, and the card says why
+(`no API: <why>`). Before a step tells the owner to create or set something, check its live state with the
+service's API or command line, and drop or reword the step if it already exists. Never ask the owner to copy or
+reuse a stored secret's value: services don't show a saved secret again, so the script makes a new one at a hidden
+prompt.
+
 ## What the owner reads
 
 Whatever the owner reads or reviews opens in one click where they can comment on it: a document, a page or a file in
