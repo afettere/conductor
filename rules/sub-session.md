@@ -20,7 +20,10 @@ The block, between the lines:
 - Never ask the owner anything, never write a `⏸ NEEDS YOU` block and never set a `⏸ NEEDS YOU · ` title, and don't
   run the epic-tree skill. A decision that is the owner's goes to the orchestrator written as an inbox record would
   be: the question, 3 to 5 options, your recommendation and why. A choice a later pull request can undo is yours:
-  decide it and record it on the issue as provisional.
+  decide it and record it on the issue as provisional: as a comment on the pull request or issue with the decision,
+  the reason and how to undo it. When settings key `decision_records` has a `formatter`, make the comment body with
+  that command (`--decision`, `--reason`, `--undo`, optionally `--area`) and post its output unchanged: the
+  project's digest reads that format. Never wait on the owner for it.
 - Never work around a permission refusal. If a tool call is refused, don't retry it and don't find another way to the
   same effect: stop and report the refusal to the orchestrator.
 - Follow the project's `CLAUDE.md` (it loads by itself). Docs, help and code comments move with the change. Run the

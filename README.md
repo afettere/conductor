@@ -116,6 +116,7 @@ Everything about your project lives here. The plugin itself names no project. Th
 | `claim_branch_pattern` | The branch name a session uses for an issue, with `{n}` for the number, for example `agent/issue-{n}`. For projects whose own tooling reads claims from branch names. Default: any name. |
 | `bash_guards` | `github_poll`, `pgrep_self_match`, `background_timeout`, `secret_file_write`: each true (default) or false. `background_timeout_minutes` (default 60) is the timeout given to a background command that names none. |
 | `agent_git_identity` | `{name, email}`: sessions commit as this author through the session environment file, set at session start. Default null: git is left alone. |
+| `decision_records` | `formatter`: a command that writes the comment for a decision a session made itself (`--decision`, `--reason`, `--undo`, optional `--area`; prints the body). `inbox_check`: a command the desk runs on a decision record file before marking its inbox record recorded. Both default to none. |
 | `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
 | `disabled_hooks` | Hooks to switch off, by name (see below). |
 

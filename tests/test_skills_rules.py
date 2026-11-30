@@ -14,7 +14,8 @@ PHRASES = {
     "handover": ["restart_prompt_at", "fresh_session_at", "who runs what", "restart prompt"],
     "merging": ["Re-read the conditions", "doesn't lift a condition", "what the merge will carry", "auto_merge"],
     "lessons": ["permission refusal", "merge base", "clock"],
-    "sub-session": ["Never ask the owner anything", "Never work around a permission refusal", "pr-owner session=",
+    "desk": ["inbox_check"],
+    "sub-session": ["decision_records", "Never ask the owner anything", "Never work around a permission refusal", "pr-owner session=",
                     "close-out"],
 }
 
