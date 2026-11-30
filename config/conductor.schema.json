@@ -156,6 +156,15 @@
       },
       "description": "Project tools for decision records."
     },
+    "time_label": { "type": ["string", "null"], "pattern": "^[A-Za-z]{1,8}$", "description": "Label written after every time, for example MT. The clock line shows it in place of the zone's own abbreviation. Null: the zone's abbreviation, no check." },
+    "reply_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "check_time_label": { "type": "boolean", "description": "With time_label set: block a final message with a time that lacks the label. Default true." },
+        "check_issue_links": { "type": "boolean", "description": "Block a final message with a #N that is not a link. Default false." }
+      }
+    },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",
@@ -180,6 +189,7 @@
           "pr_owner",
           "conductor_no_commands",
           "bash_guards",
+          "reply_format",
           "stop_check"
         ]
       },

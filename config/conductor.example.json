@@ -27,6 +27,11 @@
     "draft_prs": true
   },
   "claim_branch_pattern": null,
+  "time_label": null,
+  "reply_format": {
+    "check_time_label": true,
+    "check_issue_links": false
+  },
   "decision_records": {
     "formatter": null,
     "inbox_check": null

@@ -10,6 +10,11 @@ class Prompt(HookCase):
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "Now: Sun 29 Nov 2026, 5:53 PM MST (America/Denver)")
 
+    def test_time_label_replaces_the_zone_abbreviation(self):
+        self.settings(time_zone="America/Denver", time_label="MT")
+        _, out, _ = self.run_hook("prompt.py", {"prompt": "hi"}, extra_env={"KIT_NOW_EPOCH": "1796000000"})
+        self.assertEqual(out.strip(), "Now: Sun 29 Nov 2026, 5:53 PM MT (America/Denver)")
+
     def test_unknown_zone_falls_back_to_utc(self):
         self.settings(time_zone="Not/AZone")
         _, out, _ = self.run_hook("prompt.py", {"prompt": "hi"}, extra_env={"KIT_NOW_EPOCH": "1796000000"})

@@ -55,6 +55,7 @@ call through. Keys:
 | `bash_guards`, `background_timeout_minutes` | `{"github_poll": true, …}`, `60` | `hooks/bash_guards.py` |
 | `agent_git_identity` | `{"name": "Claude", "email": "<address>"}` | session_start: git author through `CLAUDE_ENV_FILE` |
 | `decision_records` | `{"formatter": "node scripts/fmt.mjs", "inbox_check": null}` | sub-session and desk rules |
+| `time_label`, `reply_format` | `"MT"`, `{"check_time_label": true, "check_issue_links": false}` | clock line; `hooks/reply_format.py` |
 | `disabled_hooks` | `["issue_search_first", "stop_check"]` | hooks switched off because the project runs its own for that job |
 | `session_start_lines` | `["Before pushing run: npm test"]` | project lines printed at session start |
 

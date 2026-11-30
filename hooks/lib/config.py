@@ -22,6 +22,8 @@ DEFAULTS = {
     "overnight_pause": {"enabled": True},
     "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False, "draft_prs": True},
     "claim_branch_pattern": None,
+    "time_label": None,
+    "reply_format": {"check_time_label": True, "check_issue_links": False},
     "decision_records": {"formatter": None, "inbox_check": None},
     "bash_guards": {"github_poll": True, "pgrep_self_match": True, "background_timeout": True, "secret_file_write": True},
     "background_timeout_minutes": 60,
@@ -76,6 +78,9 @@ CHECKS = {
                                                   and all(isinstance(x, str) and x for x in v.values())),
     "decision_records": lambda v: isinstance(v, dict) and set(v) <= {"formatter", "inbox_check"}
                                   and all(x is None or (isinstance(x, str) and x) for x in v.values()),
+    "time_label": lambda v: v is None or (isinstance(v, str) and re.fullmatch(r"[A-Za-z]{1,8}", v)),
+    "reply_format": lambda v: isinstance(v, dict) and set(v) <= {"check_time_label", "check_issue_links"}
+                              and all(isinstance(x, bool) for x in v.values()),
     "claim_branch_pattern": lambda v: v is None or (isinstance(v, str) and v.count("{n}") == 1),
     "session_start_lines": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
     "disabled_hooks": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
