@@ -122,6 +122,7 @@ Everything about your project lives here. The plugin itself names no project. Th
 | `stop_check` | `fetch` (default true): fetch origin before judging what is unpushed. `signature_check` (default false): tell once per commit about pushed commits with no signature where signing is set up. |
 | `ranking` | `command` or `file`: where `whats-next` reads the project's own ranking, one line per issue, best first, as `#<number> <reason>`. Default none: it orders by label priority, then the coordination issue, then oldest first. |
 | `label_vocabulary` | The path of a JSON file `{"labels": [...], "patterns": [...]}`. The `label_guard` hook refuses a label that is neither listed nor matched by a pattern, because GitHub creates any label it is handed. Default none: no check. |
+| `dedup` | `near_duplicates` (default true): an issue whose title resembles an open issue is refused once, with the list. `pr_file_overlap` (default true): a pull request that changes files an open pull request changes is refused once, naming them. `similarity` (default 0.6): the share of words two titles must share. The same call repeated goes through. |
 | `session_start_lines` | Lines printed to every session at start, for example the commands to run before pushing. |
 | `disabled_hooks` | Hooks to switch off, by name (see below). |
 
@@ -142,12 +143,32 @@ reach GitHub, it lets the call through. With no settings file they stay idle and
 | `bash_guards` | before a shell command | Four guards, each switched in `bash_guards`: a loop that waits on api.github.com with no visible refusal; `pgrep -f` patterns that match the running shell; a background command with no timeout (given `background_timeout_minutes`, default 60); a write to `.env`, `*.pem`, `*.key`, `id_rsa` or `id_ed25519` (templates stay writable). |
 | `reply_format` | end of a turn | Blocks once when the last message has a time without `time_label`, or (if on) a `#N` that is not a link. |
 | `label_guard` | before a shell command or an issue write | With `label_vocabulary` set, refuses a label that is not in the vocabulary file. |
+| `dedup_check` | before filing an issue or opening a pull request | Shows open issues that look the same, and open pull requests that change the same files, once. |
 | `stop_check` | end of a turn | Blocks ending a turn with unpushed work. Warns when a session that may not ask the owner writes a ⏸ NEEDS YOU block. |
 
 The three GitHub hooks (`issue_search_first`, `pr_closing_words`, `pr_owner`) match both the GitHub MCP tool names and the shell, and read a `gh api` call the way they read the tool call, because a session may have only `gh api`.
 
 To turn one off, put its name in `disabled_hooks`, for example `["issue_search_first", "stop_check"]`. Do this when
 your project already runs its own hook for the same job.
+
+## Which text a repository's own text gate sees
+
+A project may run its own check on prose (a style or reading-level gate over the repository's files). The plugin
+splits its text like this, so you know what such a gate reaches:
+
+- **Outside your repository, never checked by it:** the plugin's own files (`rules/`, `skills/`, `commands/`,
+  `templates/`, hook messages). They live in the plugin, not in your checkout.
+- **Inside your repository, written by sessions, so checked by it:** decision records in `decisions_dir`, and any
+  file a session commits (docs, `CLAUDE.md` changes). Sessions follow the project's `CLAUDE.md` for these, so put the
+  text rules there.
+- **On GitHub, not in files:** issue, pull request and comment text, including the `pr-owner` claims and decision
+  comments (`decision_records`). A gate that reads only files never sees them; one that reads pull request
+  descriptions does. The `decision_records.formatter` command is where a project fixes the wording of those
+  comments.
+- **In the decisions inbox page (a hosted page):** cards. Not in the repository.
+
+The plugin never copies its own rule or skill text into your repository. If your gate must hold what a session says,
+add the rule to `CLAUDE.md`, where it applies to everything a session writes.
 
 ## The rules it enforces, and why
 

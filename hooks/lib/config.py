@@ -22,6 +22,7 @@ DEFAULTS = {
     "overnight_pause": {"enabled": True},
     "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False, "draft_prs": True},
     "claim_branch_pattern": None,
+    "dedup": {"near_duplicates": True, "pr_file_overlap": True, "similarity": 0.6},
     "label_vocabulary": None,
     "ranking": {"command": None, "file": None},
     "stop_check": {"fetch": True, "signature_check": False},
@@ -88,6 +89,9 @@ CHECKS = {
     "ranking": lambda v: isinstance(v, dict) and set(v) <= {"command", "file"}
                          and all(x is None or (isinstance(x, str) and x) for x in v.values()),
     "label_vocabulary": lambda v: v is None or (isinstance(v, str) and v),
+    "dedup": lambda v: isinstance(v, dict) and set(v) <= {"near_duplicates", "pr_file_overlap", "similarity"}
+                       and all(isinstance(v[k], bool) for k in ("near_duplicates", "pr_file_overlap") if k in v)
+                       and (("similarity" not in v) or (_is_num(v["similarity"]) and 0 < v["similarity"] <= 1)),
     "claim_branch_pattern": lambda v: v is None or (isinstance(v, str) and v.count("{n}") == 1),
     "session_start_lines": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
     "disabled_hooks": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
