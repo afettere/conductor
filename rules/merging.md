@@ -20,7 +20,9 @@ A merge can't be taken back, and it publishes everything in the pull request, no
    rules 1 to 3 hold it turns on auto-merge, which merges when the required checks are green, through the merge queue.
    The default branch moving after a push then needs no new merge, only a conflict does. A change to a path covered
    by the code-owners file also waits for the second reviewer's approval when `codeowners_wait` is true, which no
-   session holds: say so on the pull request.
+   session holds: say so on the pull request. When `merge` has `no_review` true, no review of any kind is asked for or
+   waited on and `codeowners_wait` counts as false: the session merges once the required checks are green. Rules 1 to
+   3, 7 and 8 still hold; the real run in rule 7 is a check, not a review.
 7. **A change people see is run for real first:** before auto-merge, a fresh agent that didn't write the change runs it
    (using the project's verify skills, where it has them) and records what it saw on the pull request. Not for
    changes nobody sees.

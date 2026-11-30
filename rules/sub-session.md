@@ -34,6 +34,10 @@ The block, between the lines:
   switch auto-merge off and on for a queued pull request. Watch it with `subscribe_pr_activity`, never by polling. If
   the queue drops it, read the merge-group run, fix the cause, push, and turn auto-merge on again. Never re-run CI jobs
   or push an empty commit. Never merge a pull request yourself unless the orchestrator says to.
+- Name the branch for an issue by settings key `claim_branch_pattern` when it is set (`{n}` is the issue number),
+  and open the pull request with the closing words for the issue ("Closes #n") in its description: a project's own
+  tooling may read claims from those two facts and never from the comment below. Nothing in this plugin requires
+  another branch name or removes closing words.
 - Before writing code for an issue, claim it: post `<!-- pr-owner session=<your id> -->` on the issue, and again at
   least hourly until your pull request is open. Before working on a pull request or branch you didn't open, post the
   same claim on it. A hook warns you when your prompt names work another live session holds, and refuses your claim,

@@ -69,6 +69,21 @@ class Config(HookCase):
             self.assertEqual(len(c["problems"]), 1, bad)
             self.assertEqual(c["owners"], [{"name": "Sam", "label": None, "page": None}])
 
+    def test_no_review_turns_codeowners_wait_off(self):
+        self.settings(merge={"no_review": True})
+        self.assertEqual(self.load()["merge"], {"auto_merge": True, "codeowners_wait": False, "no_review": True})
+        self.settings(merge={"codeowners_wait": False})
+        self.assertFalse(self.load()["merge"]["no_review"])
+
+    def test_claim_branch_pattern_needs_one_n(self):
+        self.settings(claim_branch_pattern="agent/issue-{n}")
+        c = self.load()
+        self.assertEqual((c["claim_branch_pattern"], c["problems"]), ("agent/issue-{n}", []))
+        for bad in ("agent/issue", "a-{n}-{n}", 5):
+            self.settings(claim_branch_pattern=bad)
+            c = self.load()
+            self.assertEqual((c["claim_branch_pattern"], len(c["problems"])), (None, 1), bad)
+
     def test_schema_lists_every_setting(self):
         from test_hook_support import KIT
         schema = json.load(open(os.path.join(KIT, "config", "conductor.schema.json"), encoding="utf-8"))

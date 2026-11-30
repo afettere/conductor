@@ -20,7 +20,8 @@ DEFAULTS = {
     "handover": {"restart_prompt_at": 0.5, "fresh_session_at": 0.7},
     "claim_live_hours": 2,
     "overnight_pause": {"enabled": True},
-    "merge": {"auto_merge": True, "codeowners_wait": True},
+    "merge": {"auto_merge": True, "codeowners_wait": True, "no_review": False},
+    "claim_branch_pattern": None,
     "session_start_lines": [],
     "disabled_hooks": [],
 }
@@ -65,6 +66,7 @@ CHECKS = {
     "claim_live_hours": lambda v: _is_num(v) and v > 0,
     "overnight_pause": lambda v: isinstance(v, dict) and isinstance(v.get("enabled", True), bool),
     "merge": lambda v: isinstance(v, dict) and all(isinstance(x, bool) for x in v.values()),
+    "claim_branch_pattern": lambda v: v is None or (isinstance(v, str) and v.count("{n}") == 1),
     "session_start_lines": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
     "disabled_hooks": lambda v: isinstance(v, list) and all(isinstance(s, str) for s in v),
 }
@@ -107,6 +109,8 @@ def load(event=None, env=None):
         else:
             out[key] = value
     _normalise_owners(out, raw)
+    if out["merge"].get("no_review"):
+        out["merge"]["codeowners_wait"] = False  # no review of any kind, so no code-owner wait either
     return out
 
 
