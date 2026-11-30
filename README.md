@@ -141,6 +141,8 @@ reach GitHub, it lets the call through. With no settings file they stay idle and
 | `reply_format` | end of a turn | Blocks once when the last message has a time without `time_label`, or (if on) a `#N` that is not a link. |
 | `stop_check` | end of a turn | Blocks ending a turn with unpushed work. Warns when a session that may not ask the owner writes a ⏸ NEEDS YOU block. |
 
+The three GitHub hooks (`issue_search_first`, `pr_closing_words`, `pr_owner`) match both the GitHub MCP tool names and the shell, and read a `gh api` call the way they read the tool call, because a session may have only `gh api`.
+
 To turn one off, put its name in `disabled_hooks`, for example `["issue_search_first", "stop_check"]`. Do this when
 your project already runs its own hook for the same job.
 

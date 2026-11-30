@@ -56,13 +56,20 @@ def closing_problems(texts):
     return problems
 
 
+def writes_pull_via_api(cmd):
+    """`gh api` creating (POST repos/o/r/pulls) or editing (PATCH repos/o/r/pulls/N) a pull request: the REST path."""
+    return bool(re.search(r"\bgh\s+api\b", cmd) and re.search(r"repos/[^\s'\"/]+/[^\s'\"/]+/pulls(?:/\d+)?(?=[\s'\"?]|$)", cmd)
+                and re.search(r"(-X\s*(?:POST|PATCH)|--method\s+(?:POST|PATCH)|(?:-f|-F|--field|--raw-field)\s+['\"]?(?:title|body)=)", cmd))
+
+
 def description_of(name, tool_input):
     """The title and description a tool call gives a pull request, or None if it doesn't create or edit one."""
     if name in ("mcp__github__create_pull_request", "mcp__github__update_pull_request"):
         parts = [tool_input[k] for k in ("title", "body") if isinstance(tool_input.get(k), str)]
         return "\n\n".join(parts) if parts else None
-    if name == "Bash" and isinstance(tool_input.get("command"), str) and re.search(r"\bgh\s+pr\s+(create|edit)\b", tool_input["command"]):
-        return tool_input["command"]  # the description is somewhere in the command; reading all of it errs toward refusing
+    cmd = tool_input.get("command") if name == "Bash" and isinstance(tool_input.get("command"), str) else ""
+    if re.search(r"\bgh\s+pr\s+(create|edit)\b", cmd) or writes_pull_via_api(cmd):
+        return cmd  # the description is somewhere in the command; reading all of it errs toward refusing
     return None
 
 
