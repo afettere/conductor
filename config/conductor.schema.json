@@ -147,6 +147,15 @@
       "properties": { "name": { "type": "string", "minLength": 1 }, "email": { "type": "string", "minLength": 1 } },
       "description": "Git author and committer a session commits as. Set at session start through the session environment file. Null: leave git alone."
     },
+    "decision_records": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "formatter": { "type": ["string", "null"], "description": "Shell command that writes the comment for a decision a session made itself. It takes --decision, --reason, --undo and optionally --area, prints the comment body and exits non-zero on a bad field. Null: write the comment by hand." },
+        "inbox_check": { "type": ["string", "null"], "description": "Shell command run with a decision record's file path as its last argument before the desk marks an inbox record recorded. Non-zero means the record is not ready." }
+      },
+      "description": "Project tools for decision records."
+    },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",

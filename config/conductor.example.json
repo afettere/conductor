@@ -27,6 +27,10 @@
     "draft_prs": true
   },
   "claim_branch_pattern": null,
+  "decision_records": {
+    "formatter": null,
+    "inbox_check": null
+  },
   "bash_guards": {
     "github_poll": true,
     "pgrep_self_match": true,

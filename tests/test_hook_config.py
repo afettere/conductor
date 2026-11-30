@@ -81,6 +81,15 @@ class Config(HookCase):
         c = self.load()
         self.assertEqual((c["merge"]["draft_prs"], c["problems"]), (False, []))
 
+    def test_decision_records_commands(self):
+        self.settings(decision_records={"formatter": "node f.mjs"})
+        c = self.load()
+        self.assertEqual((c["decision_records"], c["problems"]), ({"formatter": "node f.mjs", "inbox_check": None}, []))
+        for bad in ({"formatter": ""}, {"formatter": 3}, {"other": "x"}, "x"):
+            self.settings(decision_records=bad)
+            c = self.load()
+            self.assertEqual((c["decision_records"], len(c["problems"])), ({"formatter": None, "inbox_check": None}, 1), bad)
+
     def test_claim_branch_pattern_needs_one_n(self):
         self.settings(claim_branch_pattern="agent/issue-{n}")
         c = self.load()

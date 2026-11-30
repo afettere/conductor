@@ -14,7 +14,9 @@ the desk does, on the conductor's word. Its title says it is the desk; the condu
   (`asking-the-owner.md`, the `decision-card` skill) and added to the decisions inbox (settings key `inbox_url`). The
   desk checks that the card is not already there and that it stands on its own.
 - **Records answers:** when the owner answers a card, the desk writes the decision record in settings key
-  `decisions_dir` as `D<issue>.md`, updates what the decision touches, marks the inbox record done.
+  `decisions_dir` as `D<issue>.md`, updates what the decision touches, marks the inbox record done. When settings key `decision_records` has an
+  `inbox_check`, it runs that command with the record file path as the last argument first, and marks the inbox
+  record recorded only when it exits 0.
 - **Remakes pages** after an account move (`handover.md`, "Account move"), checking each one opens.
 - **Archives finished sessions** on "ready to archive" from a child, after reading `get_session` for unpushed work
   (the `close-out` skill, step 6).
