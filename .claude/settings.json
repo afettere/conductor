@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/afettere/conductor/pulls/*/merge *)",
+      "Bash(gh api -X PUT repos/afettere/conductor/pulls/*/ccr/auto_merge *)"
+    ]
+  }
+}
