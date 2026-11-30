@@ -1,7 +1,7 @@
 # Asking the owner
 
 Whenever work needs input only the owner (settings key `owner_name`) can give, ask with a **decision card**, never
-buried in a report. The `decision-card` skill holds the full recipe; this file holds the standing rules.
+buried in a report. With several owners (settings key `owners`), a card is for one named owner and carries that owner's label. The `decision-card` skill holds the full recipe; this file holds the standing rules.
 
 ## What is the owner's
 

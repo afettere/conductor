@@ -12,6 +12,21 @@
       "minLength": 1,
       "description": "Used in decision cards and the NEEDS YOU block."
     },
+    "owners": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "label": { "type": ["string", "null"], "description": "GitHub label that marks an item as waiting on this owner." },
+          "page": { "type": ["string", "null"], "description": "Link to this owner's decisions page." }
+        }
+      },
+      "description": "The people who answer cards. With one owner, `owner_name` alone is enough. With `owners` set, `owner_name` is built from the names unless given."
+    },
     "time_zone": {
       "type": "string",
       "minLength": 1,

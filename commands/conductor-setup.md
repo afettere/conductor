@@ -16,7 +16,7 @@ Arguments: $ARGUMENTS (an optional `owner/name`; otherwise read it from `git rem
 
 - **Check:** does `.claude/conductor.json` exist and parse as JSON?
 - **If it exists:** read it; ask only for keys that are missing (compare with `${CLAUDE_PLUGIN_ROOT}/config/conductor.example.json`). Never overwrite a value that is set.
-- **If not:** ask the owner for `owner_name`, `time_zone` (IANA name), `repo`, `decisions_dir` (default `docs/decisions`) and any `session_start_lines`; take the rest from the example file's defaults. Write the file. `coordination_issue`, `inbox_url`, `conductor_session` and `desk_session` start as null/placeholder and are filled by steps 2 to 5.
+- **If not:** ask for the owners (`owners`: each a name, the label that marks items waiting on them, and their page if they have one; for one owner `owner_name` is enough), `time_zone` (IANA name), `repo`, `decisions_dir` (default `docs/decisions`) and any `session_start_lines`; take the rest from the example file's defaults. Write the file. `coordination_issue`, `inbox_url`, `conductor_session` and `desk_session` start as null/placeholder and are filled by steps 2 to 5.
 
 ## 2. The coordination issue
 

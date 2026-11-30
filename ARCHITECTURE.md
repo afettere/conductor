@@ -39,6 +39,7 @@ call through. Keys:
 | Key | Example | Used by |
 | --- | --- | --- |
 | `owner_name` | `"Sam"` | cards, the ⏸ NEEDS YOU block |
+| `owners` | `[{"name": "Sam", "label": "needs-sam", "page": null}]` | who a card is for; the label marks items waiting on that person; `owner_name` alone is read as one owner |
 | `time_zone` | `"America/Denver"` | the clock line every turn; every time written for the owner |
 | `repo` | `"example-org/example-repo"` | issue search, claims, pr-owner |
 | `coordination_issue` | `1` | who-runs-what comments, restart prompts |

@@ -1,6 +1,9 @@
 {
   "$schema": "./conductor.schema.json",
   "owner_name": "Owner",
+  "owners": [
+    { "name": "Owner", "label": "needs-owner", "page": null }
+  ],
   "time_zone": "America/Denver",
   "repo": "example-org/example-repo",
   "coordination_issue": 1,
