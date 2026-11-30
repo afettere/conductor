@@ -99,7 +99,8 @@ Everything about your project lives here. The plugin itself names no project. Th
 
 | Key | What it is |
 | --- | --- |
-| `owner_name` | How cards and the ⏸ NEEDS YOU block name the owner. |
+| `owner_name` | How cards and the ⏸ NEEDS YOU block name the owner. With `owners` set it is built from the names ("Sam and Lee"), unless you set it. |
+| `owners` | The people who answer cards: a list of `{name, label, page}`. `label` is the GitHub label that marks an item as waiting on that person. `page` is the link to their decisions page. A project with one owner can set only `owner_name`; it is read as a one-item list. |
 | `time_zone` | The owner's IANA time zone, for example `America/Denver`. Every time written for the owner uses it. |
 | `repo` | The GitHub repository, `owner/name`. |
 | `coordination_issue` | The issue number of the who-runs-what log. Written by `/conductor-setup`. |

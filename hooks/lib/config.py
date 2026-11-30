@@ -8,6 +8,7 @@ import json, os, re, tempfile
 
 DEFAULTS = {
     "owner_name": "the owner",
+    "owners": [],
     "time_zone": "UTC",
     "repo": None,
     "coordination_issue": None,
@@ -29,8 +30,29 @@ def _is_num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _owners_ok(v):
+    """A list of {name, label?, page?}: each name a non-empty string and unique, label and page strings or null."""
+    if not isinstance(v, list):
+        return False
+    names = []
+    for o in v:
+        if not (isinstance(o, dict) and set(o) <= {"name", "label", "page"}):
+            return False
+        if not (isinstance(o.get("name"), str) and o["name"]):
+            return False
+        if not all(o.get(k) is None or (isinstance(o[k], str) and o[k]) for k in ("label", "page")):
+            return False
+        names.append(o["name"])
+    return len(set(names)) == len(names)
+
+
+def _join(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 CHECKS = {
     "owner_name": lambda v: isinstance(v, str) and v,
+    "owners": _owners_ok,
     "time_zone": lambda v: isinstance(v, str) and v,
     "repo": lambda v: v is None or (isinstance(v, str) and re.fullmatch(r"[\w.-]+/[\w.-]+", v)),
     "coordination_issue": lambda v: v is None or (isinstance(v, int) and not isinstance(v, bool) and v > 0),
@@ -84,7 +106,27 @@ def load(event=None, env=None):
             out[key] = {**DEFAULTS[key], **value}
         else:
             out[key] = value
+    _normalise_owners(out, raw)
     return out
+
+
+def _normalise_owners(out, raw):
+    """`owners` is the list of record; `owner_name` is how the owners are named in one phrase.
+
+    One owner may be given as just `owner_name` (the old form): it becomes a one-item `owners` list. With `owners`
+    set, `owner_name` is built from the names unless the file sets it itself.
+    """
+    if out["owners"]:
+        out["owners"] = [{"name": o["name"], "label": o.get("label"), "page": o.get("page")} for o in out["owners"]]
+        if "owner_name" not in raw or "owner_name" in " ".join(out["problems"]):
+            out["owner_name"] = _join([o["name"] for o in out["owners"]])
+    else:
+        out["owners"] = [{"name": out["owner_name"], "label": None, "page": None}]
+
+
+def owners(cfg):
+    """The owners as a list of {name, label, page}; always at least one."""
+    return cfg["owners"]
 
 
 def missing_notice(event=None, env=None):

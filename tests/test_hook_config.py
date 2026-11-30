@@ -42,6 +42,33 @@ class Config(HookCase):
         self.settings(**{k: v for k, v in ex.items()})
         self.assertEqual(self.load()["problems"], [])
 
+    def test_one_owner_name_reads_as_a_one_item_owners_list(self):
+        self.settings(owner_name="Sam")
+        c = self.load()
+        self.assertEqual(c["owners"], [{"name": "Sam", "label": None, "page": None}])
+        self.assertEqual(c["owner_name"], "Sam")
+
+    def test_owners_list_builds_owner_name(self):
+        self.settings(owners=[{"name": "Ann", "label": "needs-ann"}, {"name": "Bo", "page": "https://x/y"}])
+        c = self.load()
+        self.assertEqual(c["problems"], [])
+        self.assertEqual(c["owners"][0], {"name": "Ann", "label": "needs-ann", "page": None})
+        self.assertEqual(c["owners"][1]["page"], "https://x/y")
+        self.assertEqual(c["owner_name"], "Ann and Bo")
+        self.settings(owners=[{"name": n} for n in ("A", "B", "C")])
+        self.assertEqual(self.load()["owner_name"], "A, B and C")
+
+    def test_explicit_owner_name_wins_over_the_built_one(self):
+        self.settings(owner_name="the team", owners=[{"name": "Ann"}, {"name": "Bo"}])
+        self.assertEqual(self.load()["owner_name"], "the team")
+
+    def test_bad_owners_are_reported_and_fall_back_to_owner_name(self):
+        for bad in ([{"label": "x"}], [{"name": "A"}, {"name": "A"}], [{"name": "A", "color": "red"}], "Ann", [{"name": "A", "label": 3}]):
+            self.settings(owner_name="Sam", owners=bad)
+            c = self.load()
+            self.assertEqual(len(c["problems"]), 1, bad)
+            self.assertEqual(c["owners"], [{"name": "Sam", "label": None, "page": None}])
+
     def test_schema_lists_every_setting(self):
         from test_hook_support import KIT
         schema = json.load(open(os.path.join(KIT, "config", "conductor.schema.json"), encoding="utf-8"))
