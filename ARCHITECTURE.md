@@ -58,6 +58,7 @@ call through. Keys:
 | `time_label`, `reply_format` | `"MT"`, `{"check_time_label": true, "check_issue_links": false}` | clock line; `hooks/reply_format.py` |
 | `stop_check` | `{"fetch": true, "signature_check": false}` | `hooks/stop_check.py` |
 | `ranking` | `{"command": "node scripts/rank.mjs", "file": null}` | the `whats-next` skill |
+| `label_vocabulary` | `".claude/labels.json"` | `hooks/label_guard.py` |
 | `disabled_hooks` | `["issue_search_first", "stop_check"]` | hooks switched off because the project runs its own for that job |
 | `session_start_lines` | `["Before pushing run: npm test"]` | project lines printed at session start |
 
