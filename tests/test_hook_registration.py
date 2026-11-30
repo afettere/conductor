@@ -15,7 +15,7 @@ class Registration(unittest.TestCase):
                     self.assertTrue(os.path.exists(os.path.join(HOOKS, m.group(1))), m.group(1))
                     seen.add(m.group(1))
         self.assertEqual(seen, {"session_start.py", "prompt.py", "issue_search_first.py", "pr_closing_words.py",
-                                "pr_owner.py", "conductor_no_commands.py", "bash_guards.py", "reply_format.py", "label_guard.py", "stop_check.py"})
+                                "pr_owner.py", "conductor_no_commands.py", "bash_guards.py", "reply_format.py", "label_guard.py", "dedup_check.py", "stop_check.py"})
 
     def test_a_matcher_that_names_github_tools_also_matches_the_shell(self):
         """The GitHub MCP tools may be absent; the same calls arrive as `gh api` through Bash (settings the hooks read)."""

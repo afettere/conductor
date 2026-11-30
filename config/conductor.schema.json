@@ -183,6 +183,15 @@
       "description": "Where whats-next reads the project's own ranking of issues (severity, journey tier, roadmap). Both null: it orders by label priority, then the coordination issue, then oldest first."
     },
     "label_vocabulary": { "type": ["string", "null"], "description": "Path, relative to the repository root, of a JSON file {\"labels\": [...], \"patterns\": [...]}. A label written to an issue or pull request must be listed or match a pattern. Null: no check." },
+    "dedup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "near_duplicates": { "type": "boolean", "description": "Refuse once an issue whose title resembles an open issue, listing them. Default true." },
+        "pr_file_overlap": { "type": "boolean", "description": "Refuse once a pull request that changes files an open pull request changes, naming them. Default true." },
+        "similarity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Share of words two titles must have in common. Default 0.6." }
+      }
+    },
     "claim_branch_pattern": {
       "type": ["string", "null"],
       "pattern": "^[^{}]*\\{n\\}[^{}]*$",
@@ -209,6 +218,7 @@
           "bash_guards",
           "reply_format",
           "label_guard",
+          "dedup_check",
           "stop_check"
         ]
       },
